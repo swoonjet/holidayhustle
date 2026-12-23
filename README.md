@@ -10,3 +10,4 @@ DNS: a CNAME record `holidayhustle` → `swoonjet.github.io` in the jontoews.com
 ## Log
 - 2026-12-23: created from Glickarden main, starts in holiday mode; Cloudflare CNAME added; Pages on.
 - 2026-12-23: a block pushed into several monsters lined up against a wall now smooshes them all at once (before, only one monster directly against the wall could be trapped). Tested in Chrome.
+- 2026-12-23: never stuck. Boxed in (no way to move for 1.6 s) shows a "Burrow out" pill, also on H: you dig down and pop up on open ground nearby, and Krampus there run off. Sprout bumping a Krampus three times jingles its bell and it runs. Spit-outs, Krampus knock-backs and the start spot land on open ground with room to move. Logo, wordmark and labels renamed to Holiday Hustle. Tested in Chrome.
