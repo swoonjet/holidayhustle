@@ -2372,27 +2372,37 @@ function drawSurprises(ox, oy, s, now, time) {
 
 // ================= smooshing: push a line with a block in it into a monster that has a wall behind it, and it goes flat for a while
 const splats = [];
-function smooshable(i) {
-  const now = performance.now(), e = ents.find(e => !e.off && e.kind === 'evil' && I(e.x, e.y) === i);
-  if (e) return e;
-  return holiday ? krampi.find(k => !(k.flatUntil > now) && I(k.x, k.y) === i) || null : null;
+function smooshable(i) {   // every monster standing in this cell
+  const now = performance.now(), out = ents.filter(e => !e.off && e.kind === 'evil' && I(e.x, e.y) === i);
+  if (holiday) for (const k of krampi) if (!(k.flatUntil > now) && I(k.x, k.y) === i) out.push(k);
+  return out;
 }
-function smooshAt(r) {
-  const m = smooshable(r.end);
-  if (!m || !r.k) return null;
+function smooshAt(r) {   // a block in the line, then one or more monsters in a row, then a wall: they all go flat together
+  if (!r.k) return null;
   let blocky = false;
   for (let n = 0; n < r.k; n++) if (TY[typ[r.at(n)]]?.solid === 1) blocky = true;
-  const b = r.at(r.k + 1);
-  return blocky && (TY[typ[b]]?.solid === 1 || topT[b]) ? m : null;
+  if (!blocky) return null;
+  const caught = [];
+  let n = r.k;
+  for (let m; n < r.k + 12 && !typ[r.at(n)] && (m = smooshable(r.at(n))).length; n++) caught.push(...m);
+  if (!caught.length) return null;
+  const b = r.at(n);
+  return TY[typ[b]]?.solid === 1 || topT[b] ? caught : null;
 }
-function smoosh(m) {
-  const now = performance.now(), krampus = !m.kind;
-  splats.push({x: m.x, y: m.y, t0: now, k: krampus});
-  burst(m.x + .5, m.y + .5, krampus ? '#3a2418' : '#0a0807', 26, 6); burst(m.x + .5, m.y + .5, PALS[pal].ink, 8, 4);
-  shake(380, .12); voice('smoosh', wdx(m.x, P.x) / 10);
-  m.flatUntil = now + 30000; m.sated = now + 30000;
-  if (!krampus) m.off = true;
-  toast(krampus ? 'You smooshed a Krampus flat' : 'You smooshed the gloom flat. It will peel itself up eventually');
+function smoosh(list) {
+  const now = performance.now();
+  list.forEach((m, q) => {
+    const krampus = !m.kind;
+    splats.push({x: m.x, y: m.y, t0: now, k: krampus});
+    burst(m.x + .5, m.y + .5, krampus ? '#3a2418' : '#0a0807', 26, 6); burst(m.x + .5, m.y + .5, PALS[pal].ink, 8, 4);
+    setTimeout(() => voice('smoosh', wdx(m.x, P.x) / 10), q * 90);
+    m.flatUntil = now + 30000; m.sated = now + 30000;
+    if (!krampus) m.off = true;
+  });
+  shake(380 + list.length * 120, .12 + list.length * .04);
+  const nk = list.filter(m => !m.kind).length, ng = list.length - nk;
+  if (list.length > 1) toast('You smooshed ' + [nk ? nk + (nk > 1 ? ' Krampus' : ' Krampus') : '', ng ? 'the gloom' : ''].filter(Boolean).join(' and ') + ' flat in one go');
+  else toast(nk ? 'You smooshed a Krampus flat' : 'You smooshed the gloom flat. It will peel itself up eventually');
 }
 function unflatten(m) {   // it peels itself off the ground somewhere far away
   m.flatUntil = 0;
